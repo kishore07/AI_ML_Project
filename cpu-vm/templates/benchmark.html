@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Benchmark{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Run the 100-image benchmark</h5>
+        {% if dataset_error %}
+          <div class="alert alert-warning small">{{ dataset_error }}</div>
+        {% else %}
+          <p class="small text-muted">Dataset: <code>{{ config.DATASET_DIR }}</code> ({{ n_images }} images).
+            For each batch size: warm-up, then timed repetitions; the median is reported.</p>
+        {% endif %}
+        <form id="bench-form">
+          <label class="form-label">Batch sizes</label>
+          <div class="mb-3">
+            {% for b in config.SUPPORTED_BATCH_SIZES %}
+            <div class="form-check form-check-inline">
+              <input class="form-check-input bs" type="checkbox" value="{{ b }}" id="bs{{ b }}" checked>
+              <label class="form-check-label" for="bs{{ b }}">{{ b }}</label>
+            </div>
+            {% endfor %}
+          </div>
+          <label class="form-label" for="repeats">Repetitions per batch size (3-10)</label>
+          <input id="repeats" type="number" class="form-control mb-3" min="3" max="10" value="{{ config.BENCHMARK_REPEATS }}">
+          <button class="btn btn-primary w-100" id="bench-btn" {% if dataset_error or model_error %}disabled{% endif %}>Start benchmark</button>
+        </form>
+        <div id="bench-progress" class="mt-3 d-none">
+          <div class="small mb-1" id="bench-label">Starting…</div>
+          <div class="progress"><div id="bench-bar" class="progress-bar progress-bar-striped progress-bar-animated" style="width:0%"></div></div>
+        </div>
+        <div id="bench-error" class="alert alert-danger mt-3 d-none"></div>
+      </div>
+    </div>
+    <div class="alert alert-light border small mt-4">
+      <strong>Comparing CPU vs GPU:</strong> download <code>benchmark-results.csv</code> from both VMs, then run
+      <code>python compare.py --cpu cpu.csv --gpu gpu.csv</code> to produce the comparison chart.
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <h5>Benchmark runs on this VM</h5>
+    {% for run in runs %}{% include "_bench_table.html" %}{% else %}
+      <p class="text-muted">No benchmark has been run yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById("bench-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const sizes = Array.from(document.querySelectorAll(".bs:checked")).map((c) => parseInt(c.value, 10));
+  const repeats = parseInt(document.getElementById("repeats").value, 10);
+  const err = document.getElementById("bench-error");
+  err.classList.add("d-none");
+  if (!sizes.length) { err.textContent = "Choose at least one batch size."; err.classList.remove("d-none"); return; }
+  document.getElementById("bench-btn").disabled = true;
+  document.getElementById("bench-progress").classList.remove("d-none");
+  fetch("/api/benchmark", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({batch_sizes: sizes, repeats: repeats})})
+    .then((r) => r.json().then((d) => ({ok: r.ok, d})))
+    .then(({ok, d}) => {
+      if (!ok) throw new Error(d.error || "Request failed");
+      const tick = () => fetch("/api/jobs/" + d.job_id).then((r) => r.json()).then((j) => {
+        const p = j.total ? 100 * j.processed / j.total : 0;
+        document.getElementById("bench-bar").style.width = p + "%";
+        document.getElementById("bench-label").textContent =
+          j.status === "queued" ? "Waiting for the model…" : (j.processed + " / " + j.total + " runs · " + (j.message || ""));
+        if (j.status === "done") window.location = d.url;
+        else if (j.status === "failed") throw new Error(j.error || "Benchmark failed");
+        else setTimeout(tick, 1000);
+      }).catch((ex) => { err.textContent = ex.message; err.classList.remove("d-none"); });
+      tick();
+    })
+    .catch((ex) => { err.textContent = ex.message; err.classList.remove("d-none"); document.getElementById("bench-btn").disabled = false; });
+});
+</script>
+{% endblock %}

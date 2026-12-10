@@ -1,0 +1,122 @@
+Starting application on 0.0.0.0:5000 (stop with Ctrl+C)
+  via SSH tunnel : http://localhost:5000
+[2026-12-08 00:01:07 +0000] [2724] [INFO] Starting gunicorn 23.0.0
+[2026-12-08 00:01:07 +0000] [2724] [INFO] Listening at: http://0.0.0.0:5000 (2724)
+[2026-12-08 00:01:07 +0000] [2724] [INFO] Using worker: gthread
+[2026-12-08 00:01:07 +0000] [2757] [INFO] Booting worker with pid: 2757
+[startup] Loading ResNet-50 on device 'cuda' ...
+[startup] Model loaded in 0.442s on cuda:0
+[startup] Warm-up finished in 0.633s
+127.0.0.1 - - [08/Dec/2026:00:01:21 +0000] "GET /health HTTP/1.1" 200 52 "-" "curl/7.81.0"
+127.0.0.1 - - [08/Dec/2026:00:01:31 +0000] "GET / HTTP/1.1" 200 5662 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:31 +0000] "GET /history HTTP/1.1" 200 2591 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:32 +0000] "GET /benchmark HTTP/1.1" 200 6331 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:33 +0000] "GET /system HTTP/1.1" 200 8134 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:34 +0000] "GET /health HTTP/1.1" 200 52 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:35 +0000] "GET /api/system HTTP/1.1" 200 371 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:35 +0000] "GET /static/style.css HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:36 +0000] "GET /static/vendor/bootstrap.min.css HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:37 +0000] "GET / HTTP/1.1" 200 5662 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:38 +0000] "GET /api/system HTTP/1.1" 200 371 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:39 +0000] "POST /api/classify HTTP/1.1" 202 93 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:40 +0000] "GET /api/jobs/03093308e73c41249f319559b4bfd3dc HTTP/1.1" 200 167 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:41 +0000] "GET /jobs/03093308e73c41249f319559b4bfd3dc HTTP/1.1" 200 7137 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:42 +0000] "GET /jobs/03093308e73c41249f319559b4bfd3dc/predictions.csv HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:43 +0000] "GET /jobs/03093308e73c41249f319559b4bfd3dc/predictions.csv HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:45 +0000] "POST /api/classify HTTP/1.1" 202 93 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:46 +0000] "GET /api/jobs/b85dc3baa60e4bbeb15be9687f7d95f9 HTTP/1.1" 200 171 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:47 +0000] "GET /jobs/b85dc3baa60e4bbeb15be9687f7d95f9/predictions.csv HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:47 +0000] "GET /jobs/b85dc3baa60e4bbeb15be9687f7d95f9 HTTP/1.1" 200 59731 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:52 +0000] "POST /api/classify HTTP/1.1" 202 93 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:53 +0000] "GET /api/jobs/535992f3962e4426bcfdaf489a6533d6 HTTP/1.1" 200 167 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:54 +0000] "GET /jobs/535992f3962e4426bcfdaf489a6533d6 HTTP/1.1" 200 8547 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:55 +0000] "POST /api/classify HTTP/1.1" 400 63 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:56 +0000] "POST /api/classify HTTP/1.1" 400 54 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:58 +0000] "POST /api/classify HTTP/1.1" 400 70 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:59 +0000] "GET /jobs/ffffffffffffffffffffffffffffffff HTTP/1.1" 404 2061 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:01:59 +0000] "GET /benchmarks/..%2F..%2Fetc/passwd HTTP/1.1" 404 2061 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:00 +0000] "GET /history HTTP/1.1" 200 4124 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:01 +0000] "POST /api/benchmark HTTP/1.1" 202 93 "-" "curl/8.22.0"
+Benchmark: ResNet-50 on GPU (CUDA) (Tesla T4)
+Dataset: /home/azureuser/azure-ai-image-classification/dataset/gpu-images (100 images, fingerprint 8c7c53e071e228b2...)
+Batch sizes: [1, 8, 16, 32]  repetitions: 3  warm-up iterations: 3
+
+--- batch size 1: warm-up (3 untimed batches)
+  rep 1: total 0.769s | inference 0.648s | 130.1 img/s | CPU avg 27.9% | GPU avg 52.5%
+127.0.0.1 - - [08/Dec/2026:00:02:02 +0000] "GET /api/jobs/add6f2002ecf471a9566c162047ad259 HTTP/1.1" 200 198 "-" "curl/8.22.0"
+  rep 2: total 0.704s | inference 0.581s | 142.08 img/s | CPU avg 27.2% | GPU avg 54.5%
+  rep 3: total 0.696s | inference 0.580s | 143.71 img/s | CPU avg 27.2% | GPU avg 55.5%
+  MEDIAN: total 0.7039s | 7.039 ms/image | 142.08 img/s
+
+--- batch size 8: warm-up (3 untimed batches)
+127.0.0.1 - - [08/Dec/2026:00:02:04 +0000] "GET /api/jobs/add6f2002ecf471a9566c162047ad259 HTTP/1.1" 200 198 "-" "curl/8.22.0"
+  rep 1: total 0.370s | inference 0.262s | 270.14 img/s | CPU avg 28.3% | GPU avg 70.0%
+  rep 2: total 0.371s | inference 0.258s | 269.87 img/s | CPU avg 28.3% | GPU avg 69.0%
+  rep 3: total 0.367s | inference 0.262s | 272.13 img/s | CPU avg 29.7% | GPU avg 68.0%
+  MEDIAN: total 0.3702s | 3.702 ms/image | 270.14 img/s
+
+--- batch size 16: warm-up (3 untimed batches)
+  rep 1: total 0.338s | inference 0.229s | 295.5 img/s | CPU avg 27.8% | GPU avg 65.0%
+  rep 2: total 0.337s | inference 0.228s | 296.92 img/s | CPU avg 28.3% | GPU avg 63.0%
+127.0.0.1 - - [08/Dec/2026:00:02:06 +0000] "GET /api/jobs/add6f2002ecf471a9566c162047ad259 HTTP/1.1" 200 199 "-" "curl/8.22.0"
+  rep 3: total 0.339s | inference 0.225s | 294.75 img/s | CPU avg 30.0% | GPU avg 63.0%
+  MEDIAN: total 0.3384s | 3.384 ms/image | 295.5 img/s
+
+--- batch size 32: warm-up (3 untimed batches)
+  rep 1: total 0.340s | inference 0.231s | 294.31 img/s | CPU avg 32.0% | GPU avg 71.0%
+  rep 2: total 0.335s | inference 0.227s | 298.13 img/s | CPU avg 29.6% | GPU avg 73.0%
+  rep 3: total 0.341s | inference 0.227s | 292.96 img/s | CPU avg 31.3% | GPU avg 58.0%
+  MEDIAN: total 0.3398s | 3.398 ms/image | 294.31 img/s
+
+==============================================================================
+  AZURE AI IMAGE CLASSIFICATION - PERFORMANCE SUMMARY
+==============================================================================
+Generated (UTC)      : 2026-12-08T00:02:07+00:00
+Host                 : vm-ai-gpu
+Execution mode       : GPU (CUDA)
+Device               : Tesla T4
+GPU memory           : 15.56 GB  (compute capability 7.5)
+CPU                  : AMD EPYC 7V12 64-Core Processor  (4 logical cores, torch threads 4)
+PyTorch              : 2.5.1+cu121  (CUDA build: 12.1)
+Model                : ResNet-50  - torchvision ResNet50_Weights.IMAGENET1K_V2
+Weights SHA-256      : 11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca
+Precision            : float32 (FP32)
+Preprocessing        : RGB convert -> Resize(shorter side 224) -> CenterCrop(224x224) -> ToTensor -> Normalize(ImageNet mean/std)
+Model load time      : 0.442 s (excludes one-time download)
+Dataset              : /home/azureuser/azure-ai-image-classification/dataset/gpu-images  (100 images)
+Dataset fingerprint  : 8c7c53e071e228b2d77f174901d4479bc501edc6b76dde189ae963036e45367b
+Batch sizes          : 1, 8, 16, 32
+Repetitions          : 3 timed (median reported) after 3 warm-up batches
+
+MEDIAN RESULTS
+------------------------------------------------------------------------------
+Batch   Total s  Preproc s   Infer s   ms/img    img/s  Infer img/s   CPU%   GPU%  GPU MB
+    1     0.704      0.109     0.581     7.04   142.08       172.09   27.2   54.5    1069
+    8     0.370      0.101     0.262     3.70   270.14       382.15   28.3   69.0    1069
+   16     0.338      0.101     0.228     3.38   295.50       439.00   28.3   63.0    1069
+   32     0.340      0.097     0.227     3.40   294.31       440.29   31.3   71.0    1069
+
+Successful classifications: 100 / 100
+Top-1 matches expected ImageNet label: 95/100   Expected label in top-5: 99/100
+
+NOTES
+- All numbers above were measured on this machine during this run.
+- 'Total' = preprocessing + inference + Python overhead for all images.
+- 'Infer' includes host->device copy and is CUDA-synchronised on GPU.
+- Predictions and confidence scores are the model's best guess; they are
+  NOT guaranteed to be correct. A high confidence score can still be wrong.
+==============================================================================
+
+Results written to /home/azureuser/azure-ai-image-classification/gpu-vm/results/benchmarks/20261208-000201_cuda
+127.0.0.1 - - [08/Dec/2026:00:02:08 +0000] "GET /api/jobs/add6f2002ecf471a9566c162047ad259 HTTP/1.1" 200 215 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:08 +0000] "GET /jobs/add6f2002ecf471a9566c162047ad259 HTTP/1.1" 200 5418 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:09 +0000] "GET /benchmark HTTP/1.1" 200 9429 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:10 +0000] "GET /benchmarks/20261208-000201_cuda/benchmark-results.csv HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:11 +0000] "GET /benchmarks/20261208-000201_cuda/benchmark-results.csv HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:12 +0000] "GET /benchmarks/20261208-000201_cuda/benchmark.json HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:13 +0000] "GET /benchmarks/20261208-000201_cuda/benchmark.json HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:13 +0000] "GET /benchmarks/20261208-000201_cuda/performance-summary.txt HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:14 +0000] "GET /benchmarks/20261208-000201_cuda/performance-summary.txt HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:15 +0000] "GET /benchmarks/20261208-000201_cuda/predictions.csv HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:16 +0000] "GET /benchmarks/20261208-000201_cuda/predictions.csv HTTP/1.1" 200 0 "-" "curl/8.22.0"
+127.0.0.1 - - [08/Dec/2026:00:02:19 +0000] "POST /api/classify HTTP/1.1" 413 97 "-" "curl/7.81.0"

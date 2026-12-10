@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% macro metric(label, value, unit='', hint='') -%}
+<div class="col-6 col-md-4 col-xl-3"><div class="metric-card">
+  <div class="label">{{ label }}</div>
+  <div class="value">{{ value }}<span class="unit">{{ unit }}</span></div>
+  {% if hint %}<div class="hint">{{ hint }}</div>{% endif %}
+</div></div>
+{%- endmacro %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h4 class="mb-0">Classification results</h4>
+    <div class="text-muted small">Job <code>{{ job.id[:8] }}</code> · {{ job.created_at }} UTC ·
+      {{ job.execution_mode }} · {{ job.device_name }} · batch size {{ job.batch_size }}</div>
+  </div>
+  <div>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">New upload</a>
+    {% if job.status == 'done' %}
+    <a href="{{ url_for('job_csv', job_id=job.id) }}" class="btn btn-primary">Download CSV report</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if job.status in ('queued', 'running') %}
+  <div class="alert alert-info">This job is still {{ job.status }} ({{ job.processed }} / {{ job.total }}). This page refreshes automatically.</div>
+  <script>setTimeout(() => location.reload(), 1500);</script>
+{% elif job.status != 'done' %}
+  <div class="alert alert-danger">Job {{ job.status }}: {{ job.error }}</div>
+{% else %}
+{% set m = job.metrics %}
+<h6 class="text-uppercase text-muted small mt-2">Summary dashboard</h6>
+<div class="row g-3 mb-4">
+  {{ metric('Execution mode', job.execution_mode, '', job.device_name) }}
+  {{ metric('Images', m.successful ~ ' / ' ~ m.submitted, '', m.failed ~ ' failed') }}
+  {{ metric('Total server processing time', m.total_server_s|num(3), 's', 'validation + preprocessing + inference') }}
+  {{ metric('Throughput', m.images_per_sec_total|num(2), 'img/s', 'successful images / total server time') }}
+  {{ metric('Avg processing time / image', m.avg_total_ms_per_image|num(2), 'ms') }}
+  {{ metric('Total inference time', m.inference_s|num(3), 's', 'model forward passes only') }}
+  {{ metric('Avg inference time / image', m.avg_inference_ms_per_image|num(2), 'ms', 'inference-only: ' ~ (m.images_per_sec_inference|num(1)) ~ ' img/s') }}
+  {{ metric('Total preprocessing time', m.preprocess_s|num(3), 's', 'decode + resize + normalise') }}
+  {{ metric('Upload validation time', m.save_validate_s|num(3), 's', 'save + verify files on server') }}
+  {{ metric('Model loading time', m.model_load_s|num(3), 's', 'once, at application start') }}
+  {{ metric('CPU utilisation', m.cpu_util_avg_percent|num(1), '%', 'average · peak ' ~ (m.cpu_util_peak_percent|num(1)) ~ '%') }}
+  {% if job.execution_mode.startswith('GPU') %}
+  {{ metric('GPU utilisation', m.gpu_util_avg_percent|num(1), '%', 'average · peak ' ~ (m.gpu_util_peak_percent|num(1)) ~ '%') }}
+  {{ metric('GPU memory (nvidia-smi)', m.gpu_mem_peak_mb|num(0), 'MB', 'peak used · PyTorch peak ' ~ (m.torch_peak_allocated_mb|num(0)) ~ ' MB') }}
+  {% else %}
+  {{ metric('GPU utilisation', 'n/a', '', 'this VM runs on CPU only') }}
+  {% endif %}
+</div>
+<p class="small text-muted">Network upload time is not included in these figures, so CPU and GPU VMs are compared on server work only.
+  Per-image inference time = time of the batch that contained the image ÷ number of images in that batch.</p>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white"><strong>Successful classifications ({{ job.results|length }})</strong></div>
+  <div class="table-responsive">
+  <table class="table table-hover mb-0 small">
+    <thead class="table-light"><tr>
+      <th>#</th><th>Image</th><th>Filename</th><th>Predicted category</th><th style="min-width:140px">Confidence</th>
+      <th>Other top-5 candidates</th><th class="text-end">Preprocess (ms)</th><th class="text-end">Inference (ms)</th>
+    </tr></thead>
+    <tbody>
+    {% for r in job.results %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{% if r.thumb %}<img class="result-thumb" src="{{ url_for('job_thumb', job_id=job.id, name=r.thumb) }}" alt="">{% endif %}</td>
+        <td class="text-break">{{ r.name }}</td>
+        <td><strong>{{ r.label }}</strong></td>
+        <td>{{ (r.confidence * 100)|num(1) }}%
+          <div class="conf-bar"><div style="width: {{ (r.confidence * 100)|round(1) }}%"></div></div></td>
+        <td class="text-muted">{% for t in r.top5[1:] %}{{ t.label }} ({{ (t.confidence*100)|num(1) }}%){% if not loop.last %}, {% endif %}{% endfor %}</td>
+        <td class="text-end">{{ r.preprocess_ms|num(2) }}</td>
+        <td class="text-end">{{ r.inference_ms|num(2) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+{% if job.failed %}
+<div class="card shadow-sm border-danger mb-4">
+  <div class="card-header bg-danger-subtle"><strong>Failed images ({{ job.failed|length }})</strong> - these were not classified</div>
+  <table class="table mb-0 small">
+    <thead><tr><th>Filename</th><th>Reason</th></tr></thead>
+    <tbody>{% for f in job.failed %}<tr><td class="text-break">{{ f.name }}</td><td>{{ f.error }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="alert alert-secondary small">
+  <strong>Remember:</strong> a prediction is the model's best guess from the 1,000 ImageNet categories. A confidence score
+  is a probability the model assigns to its own guess - it is <em>not</em> a guarantee that the classification is correct.
+</div>
+{% endif %}
+{% endblock %}

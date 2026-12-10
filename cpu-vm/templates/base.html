@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AI Image Classification{% endblock %} · {{ device_info.execution_mode or config.DEVICE|upper }}</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="{{ 'mode-gpu' if config.DEVICE == 'cuda' else 'mode-cpu' }}">
+<nav class="navbar navbar-expand-lg navbar-dark app-nav">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-semibold" href="{{ url_for('index') }}">Azure AI Image Classification</a>
+    <span class="badge device-badge me-auto">
+      {% if model_error %}DEVICE ERROR{% else %}{{ device_info.execution_mode or 'loading…' }}{% endif %}
+    </span>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Classify</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('benchmark_page') }}">Benchmark</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('history') }}">History</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('system_page') }}">System</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="device-strip">
+  <div class="container-fluid small">
+    {% if model_error %}
+      <strong>Model not loaded.</strong>
+    {% else %}
+      <span><strong>Mode:</strong> {{ device_info.execution_mode }}</span>
+      <span><strong>Device:</strong> {{ device_info.gpu_name or device_info.cpu_model }}</span>
+      <span><strong>Model:</strong> {{ device_info.model_name }} ({{ device_info.precision }})</span>
+      <span><strong>PyTorch:</strong> {{ device_info.torch_version }}</span>
+      <span><strong>Model load:</strong> {{ device_info.model_load_seconds|num(3) }} s</span>
+    {% endif %}
+  </div>
+</div>
+
+<main class="container-fluid py-4">
+  {% if model_error %}
+  <div class="alert alert-danger shadow-sm">
+    <h5 class="alert-heading mb-2">The AI model could not be started</h5>
+    <p class="mb-2">{{ model_error }}</p>
+    <hr>
+    <p class="mb-0 small">This application never falls back silently to a different device.
+      Fix the problem shown above (see the README troubleshooting section) and restart with <code>./run.sh</code>.</p>
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="container-fluid pb-4 text-muted small">
+  Predictions and confidence scores are the model's best estimate and are not guaranteed to be correct.
+</footer>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

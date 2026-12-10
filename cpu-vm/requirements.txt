@@ -1,0 +1,12 @@
+# CPU VM requirements - CPU-only PyTorch build from the official PyTorch wheel index.
+# Same PyTorch/torchvision versions as the GPU VM (only the build variant differs).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.5.1+cpu
+torchvision==0.20.1+cpu
+
+Flask==3.0.3
+gunicorn==23.0.0
+Pillow==10.4.0
+psutil==6.0.0
+numpy==1.26.4
+matplotlib==3.9.2

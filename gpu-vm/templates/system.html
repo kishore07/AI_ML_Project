@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}System{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white"><strong>Device and model information</strong></div>
+      <table class="table table-sm mb-0 small">
+        {% for k, v in device_info.items() %}
+        <tr><th style="width: 40%">{{ k|replace('_', ' ')|capitalize }}</th>
+            <td class="text-break">{% if v is number and v is not integer %}{{ v|num(3) }}{% else %}{{ v }}{% endif %}</td></tr>
+        {% else %}
+        <tr><td class="text-muted">Model not loaded.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between"><strong>Live utilisation</strong>
+        <span class="small text-muted" id="busy"></span></div>
+      <div class="card-body">
+        <div class="mb-3"><div class="d-flex justify-content-between small"><span>CPU</span><span id="cpu-v">-</span></div>
+          <div class="progress"><div id="cpu-b" class="progress-bar" style="width:0%"></div></div></div>
+        <div class="mb-3"><div class="d-flex justify-content-between small"><span>RAM</span><span id="ram-v">-</span></div>
+          <div class="progress"><div id="ram-b" class="progress-bar bg-info" style="width:0%"></div></div></div>
+        <div id="gpu-section" class="d-none">
+          <div class="mb-3"><div class="d-flex justify-content-between small"><span>GPU utilisation</span><span id="gpu-v">-</span></div>
+            <div class="progress"><div id="gpu-b" class="progress-bar bg-success" style="width:0%"></div></div></div>
+          <div class="mb-3"><div class="d-flex justify-content-between small"><span>GPU memory (VRAM)</span><span id="vram-v">-</span></div>
+            <div class="progress"><div id="vram-b" class="progress-bar bg-warning" style="width:0%"></div></div></div>
+          <div class="small text-muted" id="gpu-extra"></div>
+        </div>
+        <p class="small text-muted mb-0 mt-3">Tip: start a 100-image upload or a benchmark in another tab and watch these bars.
+          On the GPU VM you can also run <code>watch -n 1 nvidia-smi</code> in an SSH session.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function setBar(id, value, text) {
+  document.getElementById(id + "-b").style.width = Math.min(100, value) + "%";
+  document.getElementById(id + "-v").textContent = text;
+}
+function refresh() {
+  fetch("/api/system").then((r) => r.json()).then((d) => {
+    setBar("cpu", d.cpu_percent, d.cpu_percent.toFixed(1) + " %");
+    setBar("ram", 100 * d.ram_used_gb / d.ram_total_gb, d.ram_used_gb + " / " + d.ram_total_gb + " GB");
+    document.getElementById("busy").textContent = d.busy ? "a job is running" : "idle";
+    if (d.gpu) {
+      document.getElementById("gpu-section").classList.remove("d-none");
+      setBar("gpu", d.gpu.gpu_util_percent, d.gpu.gpu_util_percent + " %");
+      setBar("vram", 100 * d.gpu.gpu_mem_used_mb / d.gpu.gpu_mem_total_mb, d.gpu.gpu_mem_used_mb + " / " + d.gpu.gpu_mem_total_mb + " MB");
+      document.getElementById("gpu-extra").textContent = d.gpu.gpu_name + " · driver " + d.gpu.driver_version +
+        " · " + d.gpu.temperature_c + " °C · " + d.gpu.power_w + " W";
+    }
+  }).finally(() => setTimeout(refresh, 1500));
+}
+refresh();
+</script>
+{% endblock %}

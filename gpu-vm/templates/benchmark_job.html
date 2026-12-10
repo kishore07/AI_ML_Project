@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Benchmark job{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Benchmark job</h4>
+    <div class="text-muted small">Job <code>{{ job.id[:8] }}</code> · {{ job.created_at }} UTC · {{ job.execution_mode }} ·
+      batch sizes {{ job.batch_sizes|join(', ') }} · {{ job.repeats }} repetitions</div>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('benchmark_page') }}">All benchmarks</a>
+</div>
+{% if job.status in ('queued', 'running') %}
+  <div class="alert alert-info">Benchmark {{ job.status }}: {{ job.processed }} / {{ job.total }} runs ({{ job.message }}). This page refreshes automatically.</div>
+  <script>setTimeout(() => location.reload(), 2000);</script>
+{% elif job.status != 'done' %}
+  <div class="alert alert-danger">Benchmark {{ job.status }}: {{ job.error }}</div>
+{% else %}
+  {% for run in runs %}{% include "_bench_table.html" %}{% endfor %}
+{% endif %}
+{% endblock %}

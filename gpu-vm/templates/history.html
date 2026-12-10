@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h4>Job history</h4>
+<p class="text-muted small">Every classification and benchmark job run on this VM. Results are stored in <code>results/</code> and survive restarts.</p>
+<div class="card shadow-sm">
+<div class="table-responsive">
+<table class="table table-hover mb-0 small">
+  <thead class="table-light"><tr>
+    <th>Created (UTC)</th><th>Type</th><th>Status</th><th>Mode</th><th>Batch size</th>
+    <th class="text-end">Images OK / failed</th><th class="text-end">Total server time (s)</th>
+    <th class="text-end">Inference time (s)</th><th class="text-end">Images / s</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for j in jobs %}
+    {% set m = j.metrics or {} %}
+    <tr>
+      <td>{{ j.created_at[:19]|replace('T', ' ') }}</td>
+      <td>{{ j.type|capitalize }}</td>
+      <td><span class="badge text-bg-{{ 'success' if j.status == 'done' else ('danger' if j.status in ('failed','interrupted') else 'secondary') }}">{{ j.status }}</span></td>
+      <td>{{ j.execution_mode }}</td>
+      {% if j.type == 'classify' %}
+      <td>{{ j.batch_size }}</td>
+      <td class="text-end">{{ m.successful if m else '-' }} / {{ m.failed if m else (j.failed|length) }}</td>
+      <td class="text-end">{{ m.total_server_s|num(3) }}</td>
+      <td class="text-end">{{ m.inference_s|num(3) }}</td>
+      <td class="text-end">{{ m.images_per_sec_total|num(2) }}</td>
+      <td class="text-end"><a href="{{ url_for('job_page', job_id=j.id) }}">View</a>
+        {% if j.status == 'done' %} · <a href="{{ url_for('job_csv', job_id=j.id) }}">CSV</a>{% endif %}</td>
+      {% else %}
+      <td>{{ j.batch_sizes|join(', ') }}</td>
+      <td class="text-end" colspan="4">{{ j.repeats }} repetitions per batch size</td>
+      <td class="text-end"><a href="{{ url_for('job_page', job_id=j.id) }}">View</a></td>
+      {% endif %}
+    </tr>
+  {% else %}
+    <tr><td colspan="10" class="text-muted">No jobs yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+{% endblock %}

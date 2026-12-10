@@ -1,0 +1,40 @@
+{# Renders one benchmark run: `run` = parsed benchmark.json #}
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div><strong>{{ run.id }}</strong> · {{ run.device_info.execution_mode }} ·
+      {{ run.device_info.gpu_name or run.device_info.cpu_model }} · {{ run.repeats }} repetitions (median shown)</div>
+    <div class="small">
+      Download:
+      <a href="{{ url_for('benchmark_file', run_id=run.id, filename='benchmark-results.csv') }}">benchmark-results.csv</a> ·
+      <a href="{{ url_for('benchmark_file', run_id=run.id, filename='predictions.csv') }}">predictions.csv</a> ·
+      <a href="{{ url_for('benchmark_file', run_id=run.id, filename='performance-summary.txt') }}">performance-summary.txt</a> ·
+      <a href="{{ url_for('benchmark_file', run_id=run.id, filename='benchmark.json') }}">json</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+  <table class="table table-sm mb-0 small">
+    <thead class="table-light"><tr>
+      <th>Batch size</th><th class="text-end">Images OK</th><th class="text-end">Total time (s)</th>
+      <th class="text-end">Preprocess (s)</th><th class="text-end">Inference (s)</th>
+      <th class="text-end">ms / image</th><th class="text-end">Images / s</th><th class="text-end">Inference images / s</th>
+      <th class="text-end">CPU % avg</th><th class="text-end">GPU % avg</th><th class="text-end">GPU MB peak</th>
+    </tr></thead>
+    <tbody>
+    {% for r in run.medians %}
+      <tr>
+        <td>{{ r.batch_size }}</td><td class="text-end">{{ r.successful|num(0) }}</td>
+        <td class="text-end">{{ r.total_processing_s|num(3) }}</td><td class="text-end">{{ r.preprocess_s|num(3) }}</td>
+        <td class="text-end">{{ r.inference_s|num(3) }}</td><td class="text-end">{{ r.avg_total_ms_per_image|num(2) }}</td>
+        <td class="text-end fw-semibold">{{ r.images_per_sec_total|num(2) }}</td><td class="text-end">{{ r.images_per_sec_inference|num(2) }}</td>
+        <td class="text-end">{{ r.cpu_util_avg_percent|num(1) }}</td><td class="text-end">{{ r.gpu_util_avg_percent|num(1) }}</td>
+        <td class="text-end">{{ r.gpu_mem_peak_mb|num(0) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="card-footer bg-white small text-muted">
+    Model load time {{ run.device_info.model_load_seconds|num(3) }} s · weights SHA-256 <code class="sha">{{ run.device_info.weights_sha256[:16] }}…</code> ·
+    dataset fingerprint <code class="sha">{{ run.dataset_fingerprint[:16] }}…</code>
+  </div>
+</div>

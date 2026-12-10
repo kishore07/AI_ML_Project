@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<div class="alert alert-danger">
+  <h5 class="alert-heading">Error {{ code }}</h5>
+  <p class="mb-0">{{ message }}</p>
+</div>
+<a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Back to upload page</a>
+{% endblock %}

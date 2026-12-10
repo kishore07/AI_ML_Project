@@ -1,0 +1,51 @@
+== Pages
+PASS  GET / -> 200
+PASS  GET /history -> 200
+PASS  GET /benchmark -> 200
+PASS  GET /system -> 200
+PASS  GET /health -> 200
+PASS  GET /api/system -> 200
+PASS  GET /static/style.css -> 200
+PASS  GET /static/vendor/bootstrap.min.css -> 200
+PASS  Index shows GPU execution mode
+   system: {"busy":false,"cpu_percent":0.0,"gpu":{"driver_version":"580.196.07","gpu_mem_total_mb":16384.0,"gpu_mem_used_mb":1059.0,"gpu_name":"Tesla T4","gpu_util_percent":0.0,"power_w":26.58,"temperature_c":40.0},"ram_total_gb":27.36,"ram_used_gb":1.54,"torch_gpu_memory":{"torch_allocated_mb":105.91552734375,"torch_peak_allocated_mb":442.79052734375,"torch_reserved_mb":926.0}}
+== Single image upload
+   {"benchmark_id":null,"error":null,"id":"03093308e73c41249f319559b4bfd3dc","message":null,"processed":1,"queue_position":0,"status":"done","total":1,"type":"classify"}  (wall s)
+PASS  single image job done
+PASS  results page lists image001.jpg
+PASS  predictions.csv download
+   image001.jpg,success,Granny Smith,948,42.71,Granny Smith (42.7%); lemon (0.8%); fig (0.7%); acorn (0.5%); banana (0.5%),Apple,Granny Smith,yes,yes,2.900,68.897,1,GPU (CUDA),
+== Full dataset (100 images, batch 16) via one upload
+   {"benchmark_id":null,"error":null,"id":"b85dc3baa60e4bbeb15be9687f7d95f9","message":null,"processed":100,"queue_position":0,"status":"done","total":100,"type":"classify"}  (wall s)
+PASS  100-image job done
+PASS  CSV has 100 prediction rows
+== Bad files mixed with 2 good ones
+   submit: {"job_id":"535992f3962e4426bcfdaf489a6533d6","url":"/jobs/535992f3962e4426bcfdaf489a6533d6"}
+   {"benchmark_id":null,"error":null,"id":"535992f3962e4426bcfdaf489a6533d6","message":null,"processed":3,"queue_position":0,"status":"done","total":3,"type":"classify"}
+FAIL  bad-file filtering  ({"benchmark_id":null,"error":null,"id":"535992f3962e4426bcfdaf489a6533d6","message":null,"processed":3,"queue_position":0,"status":"done","total":3,"type":"classify"})
+PASS  failed table lists notes.txt
+PASS  failed table lists fake.jpg
+PASS  failed table lists empty.png
+PASS  failed table lists truncated.jpg
+PASS  failed table lists huge.jpg
+PASS  no server paths in error messages
+== Validation / limits
+PASS  no files -> 400
+PASS  batch_size=7 -> 400
+PASS  101 files -> 400
+PASS  unknown job -> 404
+PASS  path traversal -> 404
+== History
+PASS  history lists job 03093308
+PASS  history lists job b85dc3ba
+PASS  history lists job 535992f3
+== Browser benchmark (batch 1,8,16,32 x 3)
+   {"benchmark_id":"20261208-000201_cuda","error":null,"id":"add6f2002ecf471a9566c162047ad259","message":"batch size 32, repetition 3/3","processed":12,"queue_position":0,"status":"done","total":12,"type":"benchmark"}  (wall 7s)
+PASS  browser benchmark done
+PASS  download /benchmarks/20261208-000201_cuda/benchmark-results.csv
+PASS  download /benchmarks/20261208-000201_cuda/benchmark.json
+PASS  download /benchmarks/20261208-000201_cuda/performance-summary.txt
+PASS  download /benchmarks/20261208-000201_cuda/predictions.csv
+
+RESULT: 33 passed, 1 failed
+130MB request -> 413

@@ -1,0 +1,38 @@
+==============================================================================
+  AZURE AI IMAGE CLASSIFICATION - PERFORMANCE SUMMARY
+==============================================================================
+Generated (UTC)      : 2026-12-08T00:02:38+00:00
+Host                 : vm-ai-gpu
+Execution mode       : GPU (CUDA)
+Device               : Tesla T4
+GPU memory           : 15.56 GB  (compute capability 7.5)
+CPU                  : AMD EPYC 7V12 64-Core Processor  (4 logical cores, torch threads 4)
+PyTorch              : 2.5.1+cu121  (CUDA build: 12.1)
+Model                : ResNet-50  - torchvision ResNet50_Weights.IMAGENET1K_V2
+Weights SHA-256      : 11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca
+Precision            : float32 (FP32)
+Preprocessing        : RGB convert -> Resize(shorter side 224) -> CenterCrop(224x224) -> ToTensor -> Normalize(ImageNet mean/std)
+Model load time      : 0.443 s (excludes one-time download)
+Dataset              : /home/azureuser/azure-ai-image-classification/dataset/gpu-images  (100 images)
+Dataset fingerprint  : 8c7c53e071e228b2d77f174901d4479bc501edc6b76dde189ae963036e45367b
+Batch sizes          : 1, 8, 16, 32
+Repetitions          : 3 timed (median reported) after 3 warm-up batches
+
+MEDIAN RESULTS
+------------------------------------------------------------------------------
+Batch   Total s  Preproc s   Infer s   ms/img    img/s  Infer img/s   CPU%   GPU%  GPU MB
+    1     0.715      0.107     0.601     7.15   139.88       166.47   98.8   55.0    1367
+    8     0.372      0.099     0.261     3.72   269.08       382.64   74.0   72.0    1493
+   16     0.334      0.092     0.229     3.34   299.27       436.29   64.0   68.0    1705
+   32     0.327      0.087     0.227     3.27   305.92       441.24   61.4   69.0    2125
+
+Successful classifications: 100 / 100
+Top-1 matches expected ImageNet label: 95/100   Expected label in top-5: 99/100
+
+NOTES
+- All numbers above were measured on this machine during this run.
+- 'Total' = preprocessing + inference + Python overhead for all images.
+- 'Infer' includes host->device copy and is CUDA-synchronised on GPU.
+- Predictions and confidence scores are the model's best guess; they are
+  NOT guaranteed to be correct. A high confidence score can still be wrong.
+==============================================================================

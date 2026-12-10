@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Classify images{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="card-title">Classify images with ResNet-50</h4>
+        <p class="text-muted">Upload one image or up to {{ config.MAX_FILES_PER_REQUEST }} images
+          (JPG / JPEG / PNG, max {{ config.MAX_FILE_SIZE_MB }} MB each). The model runs locally on this VM's
+          <strong>{{ device_info.execution_mode or config.DEVICE|upper }}</strong>.</p>
+
+        <form id="upload-form" novalidate>
+          <div id="drop-zone" class="drop-zone mb-3">
+            <input id="file-input" type="file" name="images" multiple
+                   accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="d-none">
+            <div class="fs-5">Drag &amp; drop images here</div>
+            <div class="text-muted">or</div>
+            <button type="button" class="btn btn-outline-primary mt-2" id="browse-btn">Choose images…</button>
+          </div>
+
+          <div class="row g-3 align-items-end mb-3">
+            <div class="col-sm-4">
+              <label for="batch-size" class="form-label">Batch size</label>
+              <select id="batch-size" class="form-select">
+                {% for b in config.SUPPORTED_BATCH_SIZES %}
+                <option value="{{ b }}" {% if b == config.DEFAULT_BATCH_SIZE %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-sm-8 text-sm-end">
+              <button type="button" class="btn btn-outline-secondary" id="clear-btn" disabled>Clear</button>
+              <button type="submit" class="btn btn-primary px-4" id="submit-btn" disabled>Classify</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="client-errors" class="alert alert-warning d-none"></div>
+        <div id="server-error" class="alert alert-danger d-none"></div>
+
+        <div id="progress-area" class="d-none mb-3">
+          <div class="d-flex justify-content-between small"><span id="progress-label">Uploading…</span><span id="progress-pct">0%</span></div>
+          <div class="progress" role="progressbar" style="height: 22px">
+            <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="mb-0">Preview <span id="preview-count" class="badge text-bg-secondary">0</span></h6>
+          <small class="text-muted" id="preview-size"></small>
+        </div>
+        <div id="preview-grid" class="preview-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="card-title">This machine</h6>
+        <table class="table table-sm mb-0 small">
+          <tr><th>Execution mode</th><td>{{ device_info.execution_mode or '-' }}</td></tr>
+          <tr><th>PyTorch device</th><td><code>{{ device_info.parameter_device or '-' }}</code></td></tr>
+          {% if device_info.gpu_name %}
+          <tr><th>GPU</th><td>{{ device_info.gpu_name }} ({{ device_info.gpu_total_memory_gb }} GB)</td></tr>
+          {% endif %}
+          <tr><th>CPU</th><td>{{ device_info.cpu_model or '-' }}</td></tr>
+          <tr><th>Model</th><td>{{ device_info.model_name }}</td></tr>
+          <tr><th>Weights</th><td class="text-break">{{ device_info.weights }}</td></tr>
+          <tr><th>Model load time</th><td>{{ device_info.model_load_seconds|num(3) }} s</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Recent jobs</h6>
+        {% if recent %}
+        <ul class="list-group list-group-flush small">
+          {% for j in recent %}
+          <li class="list-group-item px-0 d-flex justify-content-between">
+            <a href="{{ url_for('job_page', job_id=j.id) }}">{{ j.type|capitalize }} · {{ j.created_at[11:19] }} UTC</a>
+            <span class="badge text-bg-{{ 'success' if j.status == 'done' else ('danger' if j.status in ('failed','interrupted') else 'secondary') }}">{{ j.status }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="text-muted small mb-0">No jobs yet.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.APP_LIMITS = {
+    maxFiles: {{ config.MAX_FILES_PER_REQUEST }},
+    maxFileMB: {{ config.MAX_FILE_SIZE_MB }},
+    maxRequestMB: {{ config.MAX_REQUEST_SIZE_MB }},
+    allowed: {{ config.ALLOWED_EXTENSIONS|sort|list|tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='upload.js') }}"></script>
+{% endblock %}
